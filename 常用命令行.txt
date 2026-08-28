@@ -1,0 +1,3 @@
+串口输出到文件：
+
+pio device monitor --port COM6 > serial_output5.log 2>&1  

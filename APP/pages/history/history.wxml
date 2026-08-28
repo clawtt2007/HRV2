@@ -1,0 +1,13 @@
+<!-- ╔══════════════════════════════════════════════╗ -->
+<!-- ║  历史趋势页 — 占位（后续迭代）              ║ -->
+<!-- ╚══════════════════════════════════════════════╝ -->
+
+<view class="page-container">
+  <view class="history-placeholder card">
+    <view class="placeholder-icon">📈</view>
+    <text class="placeholder-title">历史趋势</text>
+    <text class="placeholder-desc">心率、HRV、SDNN 长期趋势图</text>
+    <text class="placeholder-note">此功能将在后续版本中开放</text>
+    <text class="placeholder-hint">届时可查看每日/每周/每月的健康数据变化趋势</text>
+  </view>
+</view>

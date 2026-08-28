@@ -1,0 +1,20 @@
+{
+  "pages": [
+    "pages/dashboard/dashboard",
+    "pages/detail/detail",
+    "pages/history/history"
+  ],
+  "window": {
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#1a1a2e",
+    "navigationBarTitleText": "HRV 心电监测",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#1a1a2e"
+  },
+  "permission": {
+    "bluetooth": {
+      "desc": "用于连接心电监测设备"
+    }
+  },
+  "sitemapLocation": "sitemap.json"
+}

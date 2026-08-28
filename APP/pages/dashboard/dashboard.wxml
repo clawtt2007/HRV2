@@ -1,0 +1,191 @@
+<!-- ╔══════════════════════════════════════════════╗ -->
+<!-- ║  仪表盘页 — HRV 心电监测主页                  ║ -->
+<!-- ╚══════════════════════════════════════════════╝ -->
+
+<view class="page-container">
+
+  <!-- ═══════════ BLE 连接栏 ═══════════ -->
+  <view class="ble-bar card">
+    <view class="flex-row" style="width:100%;">
+      <!-- 连接状态指示 -->
+      <view class="flex-row flex-1">
+        <view class="ble-dot ble-dot-{{bleStateClass}}"></view>
+        <view class="flex-col" style="margin-left:16rpx;">
+          <text class="ble-device-name">{{deviceDisplayName}}</text>
+          <text class="ble-status-text">{{bleStatusText}}</text>
+        </view>
+      </view>
+      <!-- 操作按钮 -->
+      <view>
+        <button wx:if="{{bleState === 'disconnected'}}"
+                class="btn btn-primary btn-sm"
+                bindtap="onSearchTap">搜索设备</button>
+        <button wx:if="{{bleState === 'searching'}}"
+                class="btn btn-outline btn-sm"
+                bindtap="onCancelSearch">取消搜索</button>
+        <button wx:if="{{bleState === 'connecting'}}"
+                class="btn btn-outline btn-sm"
+                bindtap="onCancelConnect">取消</button>
+        <button wx:if="{{bleState === 'connected'}}"
+                class="btn btn-outline btn-sm"
+                bindtap="onDisconnectTap">断开</button>
+        <button wx:if="{{bleState === 'reconnecting'}}"
+                class="btn btn-outline btn-sm"
+                bindtap="onDisconnectTap">断开</button>
+      </view>
+    </view>
+    <!-- 信号强度条 (仅连接后显示) -->
+    <view wx:if="{{bleState === 'connected'}}" class="rssi-bar">
+      <view class="rssi-dot {{rssi >= -60 ? 'active' : ''}}"></view>
+      <view class="rssi-dot {{rssi >= -70 ? 'active' : ''}}"></view>
+      <view class="rssi-dot {{rssi >= -80 ? 'active' : ''}}"></view>
+      <view class="rssi-dot {{rssi >= -90 ? 'active' : ''}}"></view>
+      <text class="rssi-text">{{rssi}} dBm</text>
+    </view>
+  </view>
+
+  <!-- ═══════════ 设备搜索面板 (弹窗) ═══════════ -->
+  <view wx:if="{{bleState === 'searching'}}" class="search-panel card">
+    <text class="search-title">附近的设备</text>
+    <view wx:if="{{foundDevices.length === 0}}" class="search-empty">
+      <text>正在搜索 ESP32_ECG_Monitor...</text>
+    </view>
+    <view wx:for="{{foundDevices}}" wx:key="deviceId"
+          class="search-item flex-between"
+          bindtap="onDeviceTap"
+          data-device="{{item}}">
+      <view class="flex-col">
+        <text class="search-item-name">{{item.name || item.localName || 'ESP32_ECG_Monitor'}}</text>
+        <text class="search-item-id">
+          {{item._autoFailed ? '⚠️ 自动连接失败，点击手动连接 →' : (item._fromSystem ? '系统已连接，正在自动连接...' : ('信号: ' + (item.RSSI || '?') + ' dBm  |  点击连接 →'))}}
+        </text>
+      </view>
+      <view class="flex-row">
+        <text class="search-item-rssi">{{item.RSSI}} dBm</text>
+        <text class="search-item-arrow">→</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- ═══════════ 状态标签行 ═══════════ -->
+  <view class="status-row flex-row">
+    <view class="tag status-tag-{{currentStatus.ready ? 'ok' : 'warn'}}">
+      <view class="tag-dot {{currentStatus.ready ? 'tag-dot-green' : 'tag-dot-orange'}}"></view>
+      <text>{{currentStatus.ready ? '就绪' : '采集中'}}</text>
+    </view>
+
+    <view class="tag status-tag-{{currentStatus.leadOff ? 'danger' : 'ok'}}">
+      <view class="tag-dot {{currentStatus.leadOff ? 'tag-dot-red' : 'tag-dot-green'}}"></view>
+      <text>{{currentStatus.leadOff ? '电极脱落' : '电极正常'}}</text>
+    </view>
+
+    <view class="tag status-tag-ok">
+      <text>{{currentStatus.isRest ? '🧘 静息' : '🏃 运动'}}</text>
+    </view>
+  </view>
+
+  <!-- ═══════════ 预警横幅 ═══════════ -->
+  <view class="alert-banner alert-bg-{{alertBgClass}} animate-fade">
+    <text class="alert-banner-title alert-{{alertColorClass}}">{{alertTitle}}</text>
+    <text class="alert-banner-desc">{{alertDesc}}</text>
+  </view>
+
+  <!-- ═══════════ 导联脱落提醒（内嵌横幅，不阻塞） ═══════════ -->
+  <view wx:if="{{currentStatus.leadOff}}" class="lead-off-banner">
+    <text class="lead-off-icon">⚠️</text>
+    <view class="flex-col flex-1">
+      <text class="lead-off-title">导联脱落</text>
+      <text class="lead-off-desc">请检查电极贴片是否牢固连接</text>
+    </view>
+  </view>
+
+  <!-- ═══════════ 心率大字 ═══════════ -->
+  <view class="heart-rate-area">
+    <text class="heart-rate-value {{bpmColorClass}}">{{bpmDisplay}}</text>
+    <view class="heart-rate-label-row">
+      <text class="heart-rate-icon {{bpmAnimClass}}">💓</text>
+      <text class="heart-rate-unit">BPM</text>
+    </view>
+    <!-- 数据噪声警告 -->
+    <view wx:if="{{dataQualityWarn}}" class="data-quality-warn">
+      <text>⚠️ 信号噪声过大，数据可能不准。请检查电极贴片接触</text>
+    </view>
+  </view>
+
+  <!-- ═══════════ 指标卡片 2×3 网格 ═══════════ -->
+  <view class="metric-grid">
+    <view class="metric-card card">
+      <text class="card-title">SDNN</text>
+      <text class="card-value">{{sdnnDisplay}}</text>
+      <text class="card-unit">ms</text>
+      <text class="card-footer">总体心率变异性</text>
+    </view>
+
+    <view class="metric-card card">
+      <text class="card-title">RMSSD</text>
+      <text class="card-value">{{rmssdDisplay}}</text>
+      <text class="card-unit">ms</text>
+      <text class="card-footer">副交感神经活性</text>
+    </view>
+
+    <view class="metric-card card">
+      <text class="card-title">AI 风险</text>
+      <text class="card-value {{riskColorClass}}">{{riskDisplay}}</text>
+      <text class="card-unit">%</text>
+      <text class="card-footer">{{aiShortResult}}</text>
+    </view>
+
+    <view class="metric-card card">
+      <text class="card-title">PNN50</text>
+      <text class="card-value">{{pnn50Display}}</text>
+      <text class="card-unit">%</text>
+      <text class="card-footer">正常: >3%</text>
+    </view>
+
+    <view class="metric-card card">
+      <text class="card-title">突变幅度</text>
+      <text class="card-value {{mutationColorClass}}">{{mutationDisplay}}</text>
+      <text class="card-unit">%</text>
+      <text class="card-footer">{{mutationStatus}}</text>
+    </view>
+
+    <view class="metric-card card">
+      <text class="card-title">基线 SDNN</text>
+      <text class="card-value">{{baselineSDNNDisplay}}</text>
+      <text class="card-unit">ms</text>
+      <text class="card-footer">个人参考基线</text>
+    </view>
+  </view>
+
+  <!-- ═══════════ 实时波形区 ═══════════ -->
+  <view class="wave-section card">
+    <view class="flex-between wave-header" bindtap="onToggleWave">
+      <text class="wave-title">实时心电波形</text>
+      <text class="wave-toggle">{{waveExpanded ? '▲ 收起' : '▼ 展开'}}</text>
+    </view>
+
+    <!-- 折叠态: 迷你波形条 -->
+    <view wx:if="{{!waveExpanded}}" class="wave-mini">
+      <canvas canvas-id="waveMiniCanvas" id="waveMiniCanvas"
+              class="wave-mini-canvas"></canvas>
+    </view>
+
+    <!-- 展开态: 大波形图 -->
+    <view wx:if="{{waveExpanded}}" class="wave-full">
+      <canvas canvas-id="waveFullCanvas" id="waveFullCanvas"
+              class="wave-full-canvas"
+              disable-scroll="true"></canvas>
+    </view>
+  </view>
+
+  <!-- ═══════════ 底部导航按钮 ═══════════ -->
+  <view class="bottom-nav flex-row">
+    <button class="btn btn-primary flex-1" bindtap="onGoDetail">📊 诊断详情</button>
+    <view style="width:24rpx;"></view>
+    <button class="btn btn-outline flex-1" bindtap="onGoHistory">📈 历史趋势</button>
+  </view>
+
+  <!-- 底部安全距离 -->
+  <view style="height:40rpx;"></view>
+
+</view>

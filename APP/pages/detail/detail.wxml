@@ -1,0 +1,98 @@
+<!-- ╔══════════════════════════════════════════════╗ -->
+<!-- ║  诊断详情页 — AI + HRV 分析结果              ║ -->
+<!-- ╚══════════════════════════════════════════════╝ -->
+
+<view class="page-container">
+
+  <!-- ═══════════ 综合判定卡片 ═══════════ -->
+  <view class="section-title">综合判定</view>
+  <view class="card fusion-card alert-bg-{{alertBgClass}}">
+    <text class="fusion-alert-title alert-{{alertColorClass}}">{{alertTitle}}</text>
+    <text class="fusion-alert-desc">{{alertDesc}}</text>
+    <view class="fusion-meta">
+      <text class="fusion-meta-item">
+        当前状态：{{currentFusion.state === 'REST' ? '🧘 静息' : '🏃 运动'}}
+      </text>
+      <text class="fusion-meta-item" wx:if="{{hrvMetrics.bpm > 0}}">
+        心率：{{hrvMetrics.bpm.toFixed(1)}} BPM
+      </text>
+    </view>
+  </view>
+
+  <!-- ═══════════ AI 心电图分析 ═══════════ -->
+  <view class="section-title">AI 心电图分析</view>
+  <view class="card ai-card">
+    <!-- 五分类竖条柱状图 -->
+    <view class="bar-chart-container">
+      <canvas canvas-id="aiBarCanvas" id="aiBarCanvas"
+              class="ai-bar-canvas"></canvas>
+    </view>
+
+    <!-- 底部判定 -->
+    <view class="ai-verdict flex-row">
+      <text class="ai-verdict-label">AI 判定：</text>
+      <text class="ai-verdict-value {{aiVerdictClass}}">{{aiVerdict}}</text>
+    </view>
+  </view>
+
+  <!-- ═══════════ HRV 突变分析 ═══════════ -->
+  <view class="section-title">HRV 突变分析</view>
+  <view class="card hrv-card">
+    <!-- 基线 vs 当前值对比 -->
+    <view class="hrv-baseline-label">个人基线</view>
+    <text class="hrv-baseline-value">{{currentStatus.baselineSDNN.toFixed(1)}} ms</text>
+
+    <view class="hrv-current-row flex-between">
+      <text class="hrv-current-label">当前 SDNN</text>
+      <text class="hrv-current-value {{mutationColorClass}}">
+        {{hrvMetrics.sdnn.toFixed(1)}} ms
+      </text>
+    </view>
+
+    <!-- 对比进度条 -->
+    <view class="hrv-bar-track">
+      <view class="hrv-bar-fill hrv-bar-fill-{{mutationLevel}}"
+            style="width: {{hrvBarWidth}}%;"></view>
+    </view>
+
+    <!-- 下降幅度 -->
+    <view class="hrv-delta-row flex-between">
+      <text class="hrv-delta-label">变化幅度</text>
+      <text class="hrv-delta-value {{mutationColorClass}}">
+        {{hrvMetrics.mutation > 0 ? '↓ 下降 ' + hrvMetrics.mutation.toFixed(1) + '%' : '无显著变化'}}
+      </text>
+    </view>
+
+    <!-- HRV 判定 -->
+    <view class="hrv-verdict flex-row">
+      <text class="hrv-verdict-label">HRV 判定：</text>
+      <text class="hrv-verdict-value {{hrvVerdictClass}}">{{hrvVerdict}}</text>
+    </view>
+  </view>
+
+  <!-- ═══════════ 趋势概要 ═══════════ -->
+  <view class="section-title">趋势概要（24h）</view>
+  <view class="card trend-card">
+    <view class="trend-row flex-between">
+      <view class="trend-item flex-col">
+        <text class="trend-item-value">{{hrvMetrics.bpm > 0 ? hrvMetrics.bpm.toFixed(1) : '--'}}</text>
+        <text class="trend-item-label">当前心率 (BPM)</text>
+      </view>
+      <view class="trend-item flex-col">
+        <text class="trend-item-value">{{trendHighBpm}}</text>
+        <text class="trend-item-label">最高心率</text>
+      </view>
+      <view class="trend-item flex-col">
+        <text class="trend-item-value">{{trendLowBpm}}</text>
+        <text class="trend-item-label">最低心率</text>
+      </view>
+    </view>
+    <view class="trend-note">
+      <text>⚠️ 历史趋势需要更多数据积累，将在后续版本中呈现完整趋势图。</text>
+    </view>
+  </view>
+
+  <!-- 底部安全距离 -->
+  <view style="height:40rpx;"></view>
+
+</view>

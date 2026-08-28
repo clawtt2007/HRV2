@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pio run *)",
+      "Bash(pio device *)",
+      "Read(//c/Temp/claude/c--Users-----Documents-PlatformIO-Projects-HRV2/0dae0425-003c-43a8-ac82-bf54560df162/tasks/**)",
+      "Bash(cat > *)"
+    ],
+    "additionalDirectories": [
+      "\\tmp"
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+{
+	"folders": [
+		{
+			"path": "."
+		}
+	],
+	"settings": {
+		"workbench.activityBar.compact": true,
+		"workbench.activityBar.autoHide": false
+	}
+}

@@ -1,0 +1,45 @@
+/* ╔══════════════════════════════════════════════╗ */
+/* ║  历史趋势页样式                              ║ */
+/* ╚══════════════════════════════════════════════╝ */
+
+.history-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 120rpx 48rpx;
+  text-align: center;
+}
+
+.placeholder-icon {
+  font-size: 80rpx;
+  margin-bottom: 32rpx;
+}
+
+.placeholder-title {
+  font-size: 36rpx;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 16rpx;
+}
+
+.placeholder-desc {
+  font-size: 26rpx;
+  color: var(--text-secondary);
+  margin-bottom: 32rpx;
+}
+
+.placeholder-note {
+  font-size: 22rpx;
+  color: var(--orange);
+  margin-bottom: 16rpx;
+  padding: 12rpx 24rpx;
+  border-radius: 8rpx;
+  background-color: rgba(255, 152, 0, 0.1);
+}
+
+.placeholder-hint {
+  font-size: 20rpx;
+  color: var(--text-muted);
+  line-height: 1.6;
+}
